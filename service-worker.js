@@ -1,7 +1,7 @@
 /* SELF OBSERVATION — local-first PWA service worker */
 'use strict';
 
-const CACHE_NAME = 'self-observation-shell-v1';
+const CACHE_NAME = 'self-observation-shell-v2';
 const APP_SHELL = [
   './',
   './index.html',
