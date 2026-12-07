@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#f5f4fa">
+<title>SELF OBSERVATION</title>
+<style>
+:root{--ink:#1d1b2e;--sub:#85829a;--line:rgba(80,70,150,.14);--acc:#6a5ae0;--acc2:#9a7cf0;--acc-soft:rgba(106,90,224,.12);--warn:#c0432f;--ok:#14917a;
+--glass:rgba(255,255,255,.58);--glass-bd:rgba(255,255,255,.85);--shadow:0 1px 2px rgba(60,50,120,.06),0 18px 40px -16px rgba(60,50,120,.28);
+--serif:"Noto Serif KR","Nanum Myeongjo","Batang",Georgia,serif;--sans:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;--mono:ui-monospace,"SF Mono",Consolas,monospace}
+:root[data-tab=action]{--acc:#14917a;--acc2:#3bb89a;--acc-soft:rgba(20,145,122,.12)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:radial-gradient(900px 520px at 5% -5%,#e2dbfb 0,transparent 60%),radial-gradient(800px 520px at 100% 8%,#d6edf3 0,transparent 55%),radial-gradient(700px 520px at 55% 112%,#f4e2ee 0,transparent 60%),#f4f3fa;background-attachment:fixed;color:var(--ink);font:15px/1.6 var(--sans);display:flex;flex-direction:column;height:100dvh}
+:root[data-tab=action] body{background:radial-gradient(900px 520px at 5% -5%,#d3f0e5 0,transparent 60%),radial-gradient(800px 520px at 100% 8%,#d8eaf6 0,transparent 55%),radial-gradient(700px 520px at 55% 112%,#eef2d9 0,transparent 60%),#f2f7f5;background-attachment:fixed}
+::selection{background:var(--acc-soft)}
+button,textarea,input{font-family:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#banner{display:none;background:var(--warn);color:#fff;padding:9px 20px;font-size:13px;z-index:9}
+.app{flex:1;min-height:0;display:flex;gap:16px;padding:16px}
+/* side panel */
+.side{flex:none;width:248px;display:flex;flex-direction:column;gap:18px;padding:24px 18px 18px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--glass-bd);border-radius:26px;box-shadow:var(--shadow)}
+h1{margin:0;font:700 15px/1.3 var(--serif);letter-spacing:.16em;display:flex;align-items:center;gap:10px}
+h1::before{content:"";flex:none;width:13px;height:13px;border-radius:50%;background:linear-gradient(135deg,var(--acc2),var(--acc));box-shadow:0 0 0 4px var(--acc-soft)}
+.tag{margin:-12px 0 0 23px;font-size:12px;color:var(--sub)}
+.tabs{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.tab{display:flex;align-items:center;justify-content:space-between;border:0;border-radius:16px;background:transparent;padding:13px 16px;font:600 16px/1.2 var(--serif);color:var(--sub);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s;position:relative}
+.tab:hover{background:rgba(255,255,255,.55);color:var(--ink)}
+.tab[aria-selected=true]{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;box-shadow:0 10px 22px -8px var(--acc)}
+.tab small{font:500 12px var(--sans);background:var(--acc-soft);padding:1px 9px;border-radius:999px}
+.tab[aria-selected=true] small{background:rgba(255,255,255,.26);color:#fff}
+.tools{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.status{font-size:12px;color:var(--sub);text-align:center;margin-bottom:2px;font-variant-numeric:tabular-nums}
+.status.err{color:var(--warn);font-weight:600}.status.ok{color:var(--ok)}
+.tools button{border:0;border-radius:14px;padding:10px 14px;font:500 13.5px var(--sans);cursor:pointer;color:var(--ink);background:rgba(255,255,255,.55);transition:background .15s,color .15s}
+.tools button:hover{background:var(--acc-soft);color:var(--acc)}
+#save{color:#fff;background:linear-gradient(135deg,var(--acc2),var(--acc))}
+#save:hover{color:#fff;filter:brightness(1.06);background:linear-gradient(135deg,var(--acc2),var(--acc))}
+.sec{display:flex;flex-direction:column;gap:6px}
+#more{display:none}
+/* main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+#log{flex:1;overflow-y:auto;padding:0 8px 10px;scroll-behavior:smooth;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cfcbe2 transparent}
+.wrap{max-width:740px;margin:0 auto;min-height:60%}
+.day{position:sticky;top:4px;z-index:1;display:flex;align-items:baseline;gap:10px;margin:18px 0 8px;padding:8px 16px;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-bd);border-radius:16px;box-shadow:0 8px 24px -14px rgba(60,50,120,.3)}
+.day b{font:700 24px/1 var(--serif);color:var(--acc)}
+.day em{font:500 13px var(--sans);font-style:normal;color:var(--sub)}
+.day i{margin-left:auto;font:500 12px var(--sans);font-style:normal;color:var(--sub)}
+.rec{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin:10px 0;padding:13px 18px 14px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-bd);border-radius:20px;box-shadow:var(--shadow)}
+.time{font:600 13px/1.7 var(--mono);color:var(--acc);background:var(--acc-soft);padding:1px 11px;border-radius:999px;font-variant-numeric:tabular-nums}
+.cell{min-width:0;width:100%}
+.body{white-space:pre-wrap;word-break:break-word;font:16px/1.85 var(--serif);color:#26233a}
+.editbtn{position:absolute;top:12px;right:14px;display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--sub);font:500 12px var(--sans);padding:3px 9px;border-radius:999px;cursor:pointer;opacity:.8}
+.editbtn::before{content:"\270E";font-size:12px}
+.editbtn::after{content:"";position:absolute;inset:-8px -6px}
+.editbtn:hover{opacity:1;color:var(--acc);background:var(--acc-soft)}
+.rec.new{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rec.editing{align-items:stretch;box-shadow:0 0 0 1.5px var(--acc),0 14px 30px -14px var(--acc)}
+.rec.editing .time{align-self:flex-start}
+.edit{display:flex;flex-direction:column;gap:8px}
+.edit textarea{width:100%;field-sizing:content;min-height:52px;max-height:38vh;font:15px/1.7 var(--serif);padding:8px 11px;border:1px solid var(--line);border-radius:12px;resize:none;background:rgba(255,255,255,.8)}
+.edit .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.edit input{font:12px var(--mono);padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.8)}
+.edit button{font:500 12.5px var(--sans);border:0;border-radius:999px;padding:6px 13px;cursor:pointer;background:var(--acc-soft);color:var(--ink)}
+.edit .go{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff}
+.edit .del{margin-left:auto;background:transparent;color:var(--warn)}
+.empty{text-align:center;color:var(--sub);margin:18vh auto 10vh;font:17px/2 var(--serif)}
+.empty::before{content:"";display:block;width:58px;height:58px;margin:0 auto 22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,rgba(255,255,255,.4) 45%,transparent 46%),linear-gradient(135deg,var(--acc2),var(--acc));box-shadow:0 14px 30px -10px var(--acc)}
+footer{flex:none;position:relative;padding:6px 8px 0}
+#toBottom{position:absolute;top:-38px;left:50%;transform:translateX(-50%);z-index:3;border:0;border-radius:999px;padding:7px 15px;font:600 12.5px var(--sans);color:#fff;background:linear-gradient(135deg,var(--acc2),var(--acc));box-shadow:0 8px 20px -6px var(--acc);cursor:pointer}
+#toBottom[hidden]{display:none}
+.compose{max-width:740px;margin:0 auto;display:flex;gap:10px;align-items:flex-end;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-bd);border-radius:26px;padding:6px 6px 6px 20px;box-shadow:var(--shadow);transition:border-color .2s}
+.compose:focus-within{border-color:var(--acc2)}
+#input{flex:1;resize:none;max-height:40vh;min-height:40px;padding:8px 0;border:0;background:transparent;font:16px/1.55 var(--serif);outline:none;color:var(--ink)}
+#input::placeholder{color:#a8a5ba}
+#send{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;border:0;padding:0;flex:none;cursor:pointer;transition:opacity .2s,transform .15s}
+#send:hover:not(:disabled){transform:translateY(-1px)}
+#send:disabled{opacity:.28;cursor:default}
+.hint{max-width:740px;margin:5px auto 0;font-size:11px;color:var(--sub);text-align:center}
+/* mobile */
+@media(max-width:760px){
+.app{flex-direction:column;gap:8px;padding:8px 8px 0}
+.side{width:auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:12px 12px 10px;border-radius:22px;position:relative}
+.side{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+h1{font-size:13px}.tag{display:none}
+.tabs{grid-column:1/-1;grid-row:2;flex-direction:row;margin:0;gap:4px;padding:4px;background:rgba(255,255,255,.55);border-radius:999px}
+.tab{flex:1;justify-content:center;gap:7px;padding:9px 0;font-size:15px;border-radius:999px}
+.tools{grid-column:2;grid-row:1;margin:0;flex-direction:row;align-items:center;gap:6px}
+.status{margin:0}
+.tools button{padding:6px 12px;border-radius:999px;font-size:13px}
+#more{display:inline-block;font-size:18px;line-height:1;padding:4px 11px}
+.sec{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:150px;background:rgba(255,255,255,.96);border-radius:16px;padding:6px;box-shadow:0 14px 36px -8px rgba(40,30,90,.35),0 0 0 1px var(--line);z-index:6}
+.sec.open{display:flex}
+.sec button{text-align:left;padding:12px 14px;font-size:14px;border-radius:10px}
+.tools{position:static}
+#log{padding:0 2px 8px}
+.rec{padding:12px 15px 13px;border-radius:18px}
+.edit input{font-size:16px}
+.hint{display:none}
+footer{padding:4px 2px calc(8px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){#log{scroll-behavior:auto}.rec.new{animation:none}*{transition:none!important}}
+/* menu stacking fix */
+.side{position:relative;z-index:20}
+.sec{z-index:30}
+/* distinct day header: reuse theme accent */
+.day{background:linear-gradient(135deg,var(--acc2),var(--acc));border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 24px -10px var(--acc);backdrop-filter:none;-webkit-backdrop-filter:none}
+.day b{color:#fff}
+.day em{color:rgba(255,255,255,.85)}
+.day i{color:rgba(255,255,255,.7)}
+/* mobile scrolling reliability fix */
+html, body { min-height:0; }
+body { overflow:hidden; }
+.app { min-height:0; }
+.main { min-height:0; }
+#log {
+  min-height:0;
+  flex:1 1 0%;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  overscroll-behavior-y:contain;
+}
+@media(max-width:760px){
+  .app { min-height:0; }
+  .main { min-height:0; flex:1 1 0%; }
+  #log { min-height:0; }
+}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SELF OBSERVATION">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+</head>
+<body>
+<div id="banner" role="alert"></div>
+<div class="app">
+  <aside class="side">
+    <h1>SELF OBSERVATION</h1>
+    <p class="tag">나를 알아가는 기록</p>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="observation" aria-selected="true">관찰<small id="c-observation"></small></button>
+      <button class="tab" role="tab" data-tab="action" aria-selected="false">실행<small id="c-action"></small></button>
+    </nav>
+    <div class="tools">
+      <span id="status" class="status" aria-live="polite">준비 중</span>
+      <button id="save" title="현재 저장 상태를 확인하고 저장합니다">저장</button>
+      <div class="sec" id="sec"><button id="export">TXT 추출</button><button id="backup">백업</button><button id="restore">복원</button></div>
+      <button id="more" aria-label="더보기" aria-expanded="false">⋯</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+  </aside>
+  <section class="main">
+    <main id="log"><div class="wrap" id="list"></div></main>
+    <footer>
+      <button id="toBottom" aria-label="최신 기록으로 이동" hidden>↓ 최신 기록</button>
+      <div class="compose">
+        <textarea id="input" rows="1" placeholder="지금의 나를 기록하세요" aria-label="기록 입력"></textarea>
+        <button id="send" aria-label="기록 추가" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+      <div class="hint">Enter 전송 · Shift+Enter 줄바꿈 · 각 기록의 [수정] 버튼으로 내용과 시간을 바꿀 수 있습니다</div>
+    </footer>
+  </section>
+</div>
+
+<script>
+/* ============ 1. 유틸 ============ */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const timeStr = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const localInput = t => `${dayKey(t)}T${timeStr(t)}`;
+const WD = ['일','월','화','수','목','금','토'];
+const dayLabel = k => { const [y,m,d] = k.split('-').map(Number); return `<b>${pad(d)}</b><em>${y}년 ${m}월 · ${WD[new Date(y,m-1,d).getDay()]}요일</em>`; };
+const TABS = { observation: '관찰', action: '실행' };
+
+/* ============ 2. 저장소 (IndexedDB) ============ */
+const DB = {
+  db: null, pending: 0, failed: false,
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('self-observation', 1);
+      r.onupgradeneeded = () => { const s = r.result.createObjectStore('records', { keyPath: 'id' }); s.createIndex('tab', 'tab'); };
+      r.onsuccess = () => { this.db = r.result; this.db.onversionchange = () => this.db.close(); res(); };
+      r.onerror = () => rej(r.error);
+      r.onblocked = () => rej(new Error('blocked'));
+    });
+  },
+  // 모든 쓰기는 트랜잭션 complete 이벤트까지 확인한 뒤 resolve
+  tx(fn) {
+    this.pending++; UI.status('saving');
+    return new Promise((res, rej) => {
+      let t;
+      try { t = this.db.transaction('records', 'readwrite'); fn(t.objectStore('records')); }
+      catch (e) { return this.done(false, rej, e); }
+      t.oncomplete = () => this.done(true, res);
+      t.onerror = t.onabort = () => this.done(false, rej, t.error);
+    });
+  },
+  done(ok, cb, err) {
+    this.pending--;
+    if (ok) { this.failed = false; if (!this.pending) UI.status('saved'); cb(); }
+    else { this.failed = true; UI.status('error', err); cb(err || new Error('save failed')); }
+  },
+  put(r) { return this.tx(s => s.put(r)); },
+  del(id) { return this.tx(s => s.delete(id)); },
+  putMany(arr) { return this.tx(s => arr.forEach(r => s.put(r))); },
+  clear() { return this.tx(s => s.clear()); },
+  all() {
+    return new Promise((res, rej) => {
+      const q = this.db.transaction('records').objectStore('records').getAll();
+      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+    });
+  }
+};
+
+/* ============ 3. 상태 ============ */
+const S = { tab: 'observation', recs: { observation: [], action: [] }, editing: null, lastSaved: null };
+const sortRecs = a => a.sort((x, y) => x.ts - y.ts || (x.created || 0) - (y.created || 0));
+const valid = r => r && typeof r.id === 'string' && TABS[r.tab] && Number.isFinite(r.ts) && typeof r.text === 'string';
+
+/* ============ 4. UI ============ */
+const UI = {
+  status(kind, err) {
+    const el = $('#status'); el.className = 'status';
+    if (kind === 'saving') el.textContent = '저장 중…';
+    else if (kind === 'saved') { S.lastSaved = new Date(); el.textContent = `저장됨 ${timeStr(S.lastSaved)}`; el.classList.add('ok'); }
+    else if (kind === 'error') {
+      el.textContent = '저장 실패'; el.classList.add('err');
+      this.banner('저장에 실패했습니다. 입력한 내용이 보존되지 않을 수 있습니다. 지금 [백업]으로 JSON 파일을 내려받아 두세요. ' + (err && err.message ? '(' + err.message + ')' : ''));
+    } else el.textContent = kind;
+  },
+  banner(msg) { const b = $('#banner'); b.textContent = msg; b.style.display = msg ? 'block' : 'none'; },
+  counts() { for (const t in TABS) $('#c-' + t).textContent = S.recs[t].length || ''; },
+  render(scroll) {
+    document.documentElement.dataset.tab = S.tab;
+    document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === S.tab));
+    $('#input').placeholder = S.tab === 'observation' ? '지금 생각, 감정, 상태를 기록하세요' : '지금 하고 있는 행동과 그때의 상태를 기록하세요';
+    const list = $('#list'); list.textContent = '';
+    const recs = S.recs[S.tab];
+    if (!recs.length) {
+      const e = document.createElement('div'); e.className = 'empty';
+      e.textContent = '아직 기록이 없습니다.\n아래 입력창에 첫 기록을 남겨 보세요.'; e.style.whiteSpace = 'pre-line';
+      list.appendChild(e);
+    }
+    const cnt = {}; recs.forEach(r => { const k = dayKey(r.ts); cnt[k] = (cnt[k] || 0) + 1; });
+    let cur = '';
+    for (const r of recs) {
+      const k = dayKey(r.ts);
+      if (k !== cur) { cur = k; const h = document.createElement('div'); h.className = 'day'; h.innerHTML = dayLabel(k) + `<i>${cnt[k]}개의 기록</i>`; list.appendChild(h); }
+      list.appendChild(S.editing === r.id ? this.editor(r) : this.row(r));
+    }
+    this.counts();
+    if (scroll === 'bottom') { const l = $('#log'); l.scrollTop = l.scrollHeight; }
+  },
+  row(r) {
+    const d = document.createElement('div'); d.className = 'rec'; d.dataset.id = r.id; if (r.id === S.newId) d.classList.add('new');
+    const t = document.createElement('div'); t.className = 'time'; t.textContent = timeStr(r.ts);
+    const c = document.createElement('div'); c.className = 'cell';
+    const b = document.createElement('div'); b.className = 'body'; b.textContent = r.text;
+    const eb = document.createElement('button'); eb.className = 'editbtn'; eb.textContent = '수정'; eb.setAttribute('aria-label', timeStr(r.ts) + ' 기록 수정');
+    eb.onclick = () => { S.editing = r.id; this.render(); const ta = document.querySelector('.edit textarea'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.scrollIntoView({ block: 'center' }); } };
+    c.append(b, eb); d.append(t, c); return d;
+  },
+  editor(r) {
+    const d = document.createElement('div'); d.className = 'rec editing';
+    const t = document.createElement('div'); t.className = 'time'; t.textContent = timeStr(r.ts);
+    const f = document.createElement('div'); f.className = 'edit';
+    f.innerHTML = '<textarea></textarea><div class="row"><input type="datetime-local" step="60"><button class="go">수정 저장</button><button class="cancel">취소</button><button class="del">삭제</button></div>';
+    const ta = f.querySelector('textarea'), dt = f.querySelector('input');
+    ta.value = r.text; dt.value = localInput(r.ts);
+    f.querySelector('.cancel').onclick = () => { S.editing = null; this.render(); };
+    f.querySelector('.go').onclick = () => Actions.update(r, ta.value, dt.value);
+    f.querySelector('.del').onclick = () => { if (confirm('이 기록을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.')) Actions.remove(r); };
+    ta.onkeydown = e => { if (e.key === 'Escape') f.querySelector('.cancel').click(); if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) f.querySelector('.go').click(); };
+    d.append(t, f); return d;
+  }
+};
+
+/* ============ 5. 기록 동작 ============ */
+const Actions = {
+  async add(text) {
+    const now = Date.now();
+    const r = { id: uid(), tab: S.tab, ts: Math.floor(now / 60000) * 60000, created: now, text };
+    S.recs[r.tab].push(r); sortRecs(S.recs[r.tab]); S.newId = r.id; UI.render('bottom'); S.newId = null;
+    try { await DB.put(r); } catch (e) { /* 경고는 DB.done에서 표시 */ }
+  },
+  async update(r, text, dtVal) {
+    const ts = new Date(dtVal).getTime();
+    if (!text.trim()) return alert('내용이 비어 있습니다. 내용을 입력하거나 [삭제]를 사용하세요.');
+    if (!Number.isFinite(ts)) return alert('날짜와 시간 형식이 올바르지 않습니다.');
+    r.text = text.replace(/\s+$/, ''); r.ts = ts;
+    sortRecs(S.recs[r.tab]); S.editing = null; UI.render();
+    try { await DB.put(r); } catch (e) {}
+  },
+  async remove(r) {
+    S.recs[r.tab] = S.recs[r.tab].filter(x => x.id !== r.id); S.editing = null; UI.render();
+    try { await DB.del(r.id); } catch (e) {}
+  }
+};
+
+/* ============ 6. TXT 추출 / 백업 / 복원 ============ */
+function download(name, content, type) {
+  const blob = new Blob(type.includes('text') ? ['\uFEFF', content] : [content], { type: type + ';charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const today = () => dayKey(Date.now());
+
+function exportTxt() {
+  const tab = S.tab, recs = S.recs[tab];
+  if (!recs.length) return alert('추출할 기록이 없습니다.');
+  const L = [`SELF OBSERVATION — ${TABS[tab]} (${tab})`, `추출일시: ${today()} ${timeStr(Date.now())}`, `기록 수: ${recs.length}`, ''];
+  let cur = '';
+  for (const r of recs) {
+    const k = dayKey(r.ts);
+    if (k !== cur) { cur = k; L.push('', '='.repeat(40), `${k} (${WD[new Date(r.ts).getDay()]})`, '='.repeat(40), ''); }
+    L.push(`[${k} ${timeStr(r.ts)}]`, r.text, '');
+  }
+  download(`${tab}_${today()}.txt`, L.join('\r\n'), 'text/plain');
+}
+
+function backup() {
+  const data = { app: 'SELF OBSERVATION', version: 1, exportedAt: new Date().toISOString(), observation: S.recs.observation, action: S.recs.action };
+  download(`self-observation-backup_${today()}.json`, JSON.stringify(data, null, 1), 'application/json');
+}
+
+async function restore(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { return alert('JSON 파일을 읽을 수 없습니다. 기존 데이터는 그대로입니다.'); }
+  if (!data || data.app !== 'SELF OBSERVATION' || !Array.isArray(data.observation) || !Array.isArray(data.action))
+    return alert('SELF OBSERVATION 백업 파일 형식이 아닙니다. 기존 데이터는 그대로입니다.');
+  const incoming = [];
+  let bad = 0;
+  for (const t of ['observation', 'action']) for (const r of data[t]) {
+    const rec = { id: r && r.id, tab: t, ts: r && r.ts, created: (r && r.created) || (r && r.ts), text: r && r.text };
+    valid(rec) ? incoming.push(rec) : bad++;
+  }
+  if (bad && !confirm(`형식이 잘못된 기록 ${bad}건은 제외하고 불러옵니다. 계속할까요?`)) return;
+  const have = new Set(Object.values(S.recs).flat().map(r => r.id));
+  const fresh = incoming.filter(r => !have.has(r.id));
+  const msg = `백업 파일: ${incoming.length}건 (새 기록 ${fresh.length}건, 이미 있는 기록 ${incoming.length - fresh.length}건)\n\n[확인] 병합: 같은 ID의 기록은 건너뛰고 새 기록만 추가 (기존 기록 유지)\n[취소] 아무것도 변경하지 않음`;
+  if (!confirm(msg)) return;
+  fresh.forEach(r => S.recs[r.tab].push(r));
+  for (const t in TABS) sortRecs(S.recs[t]);
+  UI.render();
+  try { await DB.putMany(fresh); alert(`${fresh.length}건을 추가했습니다.`); } catch (e) {}
+}
+
+/* ============ 7. 수동 저장(검증) ============ */
+async function manualSave() {
+  try {
+    await DB.putMany(Object.values(S.recs).flat());
+    const stored = await DB.all();
+    const mem = Object.values(S.recs).flat().length;
+    if (stored.length < mem) throw new Error(`저장소 ${stored.length}건 / 화면 ${mem}건 불일치`);
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  } catch (e) { UI.status('error', e); }
+}
+
+/* ============ 8. 초기화 ============ */
+const input = $('#input'), send = $('#send');
+function fit() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight + 2, innerHeight * .4) + 'px'; send.disabled = !input.value.trim(); }
+function submit() {
+  const v = input.value.replace(/\s+$/, '');
+  if (!v.trim()) return;
+  Actions.add(v); input.value = ''; fit(); input.focus();
+}
+input.addEventListener('input', fit);
+input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !matchMedia('(pointer:coarse)').matches) { e.preventDefault(); submit(); } });
+send.onclick = submit;
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.editing = null; UI.render('bottom'); });
+$('#save').onclick = manualSave;
+$('#export').onclick = exportTxt;
+$('#backup').onclick = backup;
+$('#restore').onclick = () => $('#file').click();
+$('#file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); };
+addEventListener('beforeunload', e => { if (DB.pending || DB.failed) { e.preventDefault(); e.returnValue = ''; } });
+if (window.visualViewport) {
+  const vv = visualViewport;
+  const sync = () => { const shrunk = vv.height < innerHeight - 80; document.body.style.height = shrunk ? vv.height + 'px' : ''; if (shrunk) scrollTo(0, 0); if (document.activeElement === input) $('#log').scrollTop = $('#log').scrollHeight; };
+  vv.addEventListener('resize', sync);
+  vv.addEventListener('scroll', () => { if (document.body.style.height) scrollTo(0, 0); });
+}
+const logEl = $('#log'), tb = $('#toBottom'), sec = $('#sec'), more = $('#more');
+logEl.addEventListener('scroll', () => { tb.hidden = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 160; }, { passive: true });
+tb.onclick = () => { logEl.scrollTop = logEl.scrollHeight; };
+const closeMenu = () => { sec.classList.remove('open'); more.setAttribute('aria-expanded', 'false'); };
+more.onclick = e => { e.stopPropagation(); more.setAttribute('aria-expanded', sec.classList.toggle('open')); };
+sec.addEventListener('click', closeMenu);
+document.addEventListener('click', e => { if (!e.target.closest('#sec')) closeMenu(); });
+
+(async () => {
+  try {
+    await DB.open();
+    const all = await DB.all();
+    for (const r of all) if (valid(r)) S.recs[r.tab].push(r);
+    for (const t in TABS) sortRecs(S.recs[t]);
+    UI.status('저장소 연결됨'); 
+    $('#status').textContent = `${all.length}건 불러옴`;
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  } catch (e) {
+    UI.status('error', e);
+    UI.banner('이 환경에서는 브라우저 저장소를 사용할 수 없습니다(시크릿 모드이거나 저장소가 차단됨). 기록이 저장되지 않으니 일반 창에서 열거나, 작성 후 반드시 [백업]을 사용하세요.');
+  }
+  UI.render('bottom'); fit();
+})();
+</script>
+
+<script>
+/* PWA: offline app shell. All journal records remain in this device's IndexedDB. */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch((error) => {
+      console.warn('PWA 오프라인 기능 등록 실패:', error);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
